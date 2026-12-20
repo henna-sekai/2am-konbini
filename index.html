@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>深夜2時の夜勤</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="description" content="アニメ『深夜2時のコンビニ』の店を歩いて、異変をさがすブラウザゲーム。最後に、あなたを店のキャラでたとえます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="深夜2時の夜勤 ― 店を歩いて、異変をさがせ">
+<meta property="og:description" content="アニメ『深夜2時のコンビニ』の店を歩いて、異変をさがすブラウザゲーム。最後に、あなたを店のキャラでたとえます。">
+<meta property="og:url" content="https://henna-sekai.github.io/2am-konbini/">
+<meta property="og:image" content="https://henna-sekai.github.io/2am-konbini/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="chara/rei.jpg">
+<meta name="claude:search" content="アニメ『深夜2時のコンビニ ―異形接客マニュアル―』の店を、一人称で歩き回れるブラウザゲームの試作。店内を見て、いつもとちがう所（異変）があるかを店員レイに報告し、5晩つづけて正しく報告できたら勤務終了。3Dの深夜のコンビニ、異変さがし、間違い探し系のホラーコメディ。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--night:#0c1424;--green:#2a9a55;--orange:#f08030;--cream:#fff8ea;--ink:#1d1d1d;--red:#d8262e}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--night);color:#fff;overflow:hidden;font:16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#view{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;left:0;right:0;pointer-events:none;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#top{top:0;padding-top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tag{background:rgba(12,20,36,.78);border:2px solid var(--green);border-radius:14px;padding:6px 14px;font-weight:900;font-size:17px}
+.tag b{color:var(--orange);font-size:22px}
+#clock{font-variant-numeric:tabular-nums}
+.tr{display:flex;gap:8px;align-items:center}
+#bMute{pointer-events:auto;min-height:40px;padding:0 12px;font-size:15px;background:rgba(12,20,36,.78);color:#fff;border:2px solid var(--green);box-shadow:none}
+#bottom{bottom:0;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px}
+#hint{background:rgba(12,20,36,.72);border-radius:12px;padding:6px 14px;font-size:14px;text-align:center;max-width:560px}
+.row{display:flex;gap:12px;pointer-events:auto}
+button{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:16px;min-height:52px;padding:0 22px;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ok{background:#e9f6ee}.ng{background:var(--orange);color:#fff}
+.go{background:var(--green);color:#fff;font-size:20px;min-height:58px;padding:0 34px}
+.sheet{position:fixed;inset:0;display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:rgba(6,10,20,.82);padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.card{margin:auto;flex:none;width:min(520px,100%);background:var(--cream);color:var(--ink);border-radius:22px;padding:26px 24px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.card h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:0 0 6px;color:var(--green);font-weight:900}
+.card .sub{color:#6b5a3e;font-size:15px;margin:0 0 16px}
+.card p{margin:8px 0;font-size:16px}
+.rule{background:#fff;border:3px solid var(--orange);border-radius:14px;padding:10px 12px;margin:10px 0;text-align:left;font-size:15px}
+.rule b{color:var(--orange)}
+.say{display:flex;gap:12px;align-items:center;text-align:left;margin:12px 0}
+.face{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff}
+.rei{background:#1d2436}.shin{background:#8a5a32}
+.say p{margin:0;font-size:18px;font-weight:700}
+.reveal{background:#fff;border-radius:12px;padding:10px;margin:10px 0;font-size:15px}
+.reveal b{color:var(--red)}
+#bar{height:10px;background:#e2d7bf;border-radius:6px;overflow:hidden;margin:14px 0 4px}#bar i{display:block;height:100%;width:0;background:var(--green)}
+#barTxt{font-size:13px;color:#6b5a3e}
+.receipt{background:#fbfbf8;color:#222;width:min(330px,100%);margin:8px auto 16px;padding:18px 18px 22px;font-size:15px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.25);clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}
+.receipt h2{text-align:center;font-size:20px;margin:0 0 2px}.receipt .c{text-align:center;color:#555;font-size:13px;margin-bottom:10px}
+.receipt div.l{display:flex;justify-content:space-between;gap:8px}.receipt hr{border:0;border-top:2px dashed #999;margin:8px 0}
+.receipt .tot{font-size:22px;font-weight:900}
+.receipt .type{text-align:center;margin:6px 0 2px}.receipt .type small{display:block;font-size:12px;color:#666}
+.receipt .type b{display:block;font-size:34px;line-height:1.15}
+.receipt .portrait{display:block;width:180px;height:180px;margin:6px auto 4px;border-radius:50%;object-fit:cover;border:4px solid #222;background:#eee}.receipt .type span{font-size:18px;font-weight:900}
+.axis{display:grid;grid-template-columns:3.2em 1fr 3.2em;gap:6px;align-items:center;font-size:12px;margin:4px 0}
+.axis i{display:block;height:8px;background:#ddd;border-radius:4px;overflow:hidden}.axis i u{display:block;height:100%;background:#222}
+.axis span:last-child{text-align:right}.axis .on{font-weight:900}
+.receipt .desc{font-size:14px;margin:8px 0 4px}.receipt .like{font-size:13px;color:#444}
+.share{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 14px}
+.share a,.share button{font:inherit;font-weight:900;font-size:15px;min-height:44px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;text-decoration:none;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.share .x{background:#111}.share .line{background:#06c755}.share .cp{background:#5a6b85}
+.modes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.go.alt{background:#1d2436}
+.linkb{background:none;box-shadow:none;color:var(--green);text-decoration:underline;font-size:15px;min-height:44px;margin-top:6px}
+.rank{background:#fff;border-radius:14px;padding:12px 14px;margin:6px 0 14px;text-align:left}.rank h3{margin:0 0 6px;font-size:17px;text-align:center}
+.rank ol{margin:0;padding:0;list-style:none;font-size:15px}.rank li{display:grid;grid-template-columns:2.2em 1fr auto;gap:6px;padding:4px 2px;border-bottom:1px dashed #ddd}
+.rank li.me{background:#fff3c4;font-weight:900}.rank li small{color:#777;font-size:12px}.rank .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rform{display:flex;gap:8px;margin-top:10px}.rform input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}
+.rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
+#shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);pointer-events:none;transform:translate(-50%,-50%);display:none}
+#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(255,255,255,.55)}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}
+@media (prefers-reduced-motion:reduce){#fade{transition:none}}
+</style>
+
+<div id="view"></div>
+<div class="hud" id="top" hidden><div class="tag" id="nightTag"><b id="night">1</b> 夜目 ／ <span id="goal">5</span></div><div class="tr"><div class="tag" id="clock">2:00</div><button id="bMute" aria-label="音を消す">♪ 音あり</button></div></div>
+<div class="hud" id="bottom" hidden>
+  <div id="hint">左で歩く・右で見まわす（PC：WASD／矢印・ドラッグ）</div>
+  <div class="row"><button class="ok" id="bNone">異常なし</button><button class="ng" id="bSome">異常あり</button></div>
+</div>
+<div id="stick"><i></i></div>
+<div id="fade"></div>
+
+<div class="sheet" id="intro">
+  <div class="card">
+    <h1>深夜2時の夜勤</h1>
+    <p class="sub">深夜2時のコンビニ ―異形接客マニュアル― より</p>
+    <div class="say"><div class="face rei">レイ</div><p>…今夜から、店内の見回りを、お願いします。</p></div>
+    <div class="rule"><b>其の一</b>　店の中を歩いて、いつもとちがう所がないか見る</div>
+    <div class="rule"><b>其の二</b>　「異常なし」か「異常あり」を、レイに報告する</div>
+    <div class="rule"><b>其の三</b>　5晩つづけて正しく報告できたら、勤務終了<br><b>無限モード</b>　まちがえるまで、夜は終わらない。何晩つづくか、ランキングで競う</div>
+    <p style="font-size:14px;color:#6b5a3e">1晩目は、いつもの店です。よく覚えておいてください。</p>
+    <div id="bar"><i></i></div><div id="barTxt">店を読みこみ中…</div>
+    <div class="modes"><button class="go" id="bStart" disabled>5晩モード</button><button class="go alt" id="bEndless" disabled>無限モード</button></div>
+    <button class="linkb" id="bRank">無限モードのランキングを見る</button>
+  </div>
+</div>
+<div class="sheet" id="result" hidden><div class="card" id="resultCard"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const GOAL = 5, EYE = 1.55, R = 0.25;
+// アニメの店の座標（Blender：x 右, y 奥, z 上）→ three（x, z, -y）
+const P = (x, y, z) => new THREE.Vector3(x, z, -y);
+const ANOM = [
+  {id: "poster", where: "奥のかべの「当店の物理法則」", what: "其の三が「うしろを、見ないこと」になっていた"},
+  {id: "float", where: "商品だな", what: "商品がひとつ、宙にういていた"},
+  {id: "kyon", where: "入り口のよこ", what: "小さいキョンシーが立っていた"},
+  {id: "noshin", where: "となりのレジ", what: "シンが、いなかった"},
+  {id: "reiback", where: "レジの中", what: "レイが、うしろを向いていた"},
+  {id: "redlight", where: "天井", what: "あかりが1本だけ、赤かった"},
+  {id: "shadow", where: "ドアの外", what: "大きな影が、こちらを見ていた"},
+  {id: "bandage", where: "床", what: "包帯が、ドアの外までのびていた"},
+];
+let st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}, mode = "five";
+// 遊び方の記録（夜勤タイプ診断に使う）。最初からやりなおすまで、ためていく
+const newLog = () => ({dist: 0, time: 0, detail: 0, nights: 0, says: 0, decide: []});
+let lg = newLog();
+let cur = null, last = null, playing = false, store = null;
+
+// ---------------------------------------------------------------- 描画
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+renderer.outputEncoding = THREE.sRGBEncoding;
+$("view").appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0c1424);
+const cam = new THREE.PerspectiveCamera(70, 1, 0.05, 80); cam.rotation.order = "YXZ";
+scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x8a8f99, 0.85));
+const sun = new THREE.DirectionalLight(0xffffff, 0.65); sun.position.set(2, 6, 3); scene.add(sun);
+const grad = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 3, 1);
+grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
+function fit() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); cam.aspect = w / h; cam.fov = w < h ? 78 : 64; cam.updateProjectionMatrix(); }
+addEventListener("resize", fit); fit();
+
+function restyle(root) {
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material, k = (m.userData && m.userData.kind) || "solid", unlit = m.userData && m.userData.unlit;
+    let n;
+    if (k === "glass") n = new THREE.MeshBasicMaterial({color: 0x9fb8cc, transparent: true, opacity: 0.14, depthWrite: false});
+    else if (k === "decal") n = new THREE.MeshBasicMaterial({map: m.map, transparent: true, alphaTest: 0.02, depthWrite: false});
+    else if (unlit || k === "emit" || k === "emit_tex") n = new THREE.MeshBasicMaterial({map: m.map, color: m.map ? 0xffffff : m.color});
+    else n = new THREE.MeshToonMaterial({map: m.map, color: m.map ? 0xffffff : m.color, gradientMap: grad});
+    n.name = m.name; n.side = m.side; o.material = n;
+  });
+}
+
+// ---------------------------------------------------------------- 異変の小物（アニメの客）
+const mk = (geo, hex, basic) => { const color = new THREE.Color(hex).convertSRGBToLinear(); return new THREE.Mesh(geo, basic ? new THREE.MeshBasicMaterial({color}) : new THREE.MeshToonMaterial({color, gradientMap: grad})); };
+const props = {};
+function buildProps() {
+  // 宙にうく商品
+  const f = mk(new THREE.BoxGeometry(0.2, 0.28, 0.14), 0xd83a3a, true); f.position.copy(P(0.15, -1.0, 1.7)); props.float = f;
+  // 小さいキョンシー（第34話の客）
+  const k = new THREE.Group();
+  const body = mk(new THREE.CylinderGeometry(0.13, 0.17, 0.6, 16), 0x1f2d6b); body.position.y = 0.42; k.add(body);
+  const head = mk(new THREE.SphereGeometry(0.12, 20, 14), 0xc8e6cc); head.position.y = 0.84; k.add(head);
+  const hat = mk(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 18), 0x111111); hat.position.y = 0.96; k.add(hat);
+  const ball = mk(new THREE.SphereGeometry(0.03, 10, 8), 0xd22b2b); ball.position.y = 1.03; k.add(ball);
+  const tal = mk(new THREE.PlaneGeometry(0.06, 0.18), 0xf2c84b, true); tal.position.set(0, 0.84, 0.125); k.add(tal);
+  for (const s of [-1, 1]) { const a = mk(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 10), 0x1f2d6b); a.rotation.x = Math.PI / 2; a.position.set(0.1 * s, 0.62, 0.16); k.add(a); }
+  k.position.copy(P(-1.6, -4.3, 0)); k.rotation.y = Math.PI * 0.85; props.kyon = k;
+  // ドアの外の大きな影（頭の平らな客）
+  const s = new THREE.Group(), dark = 0x0a0a10;
+  [[0, 1.15, 0, 0.6, 0.8, 0.34], [0, 1.78, 0, 0.32, 0.36, 0.3], [0.2, 1.6, 0, 0.24, 0.07, 0.07], [-0.2, 1.6, 0, 0.24, 0.07, 0.07], [0.14, 0.38, 0, 0.2, 0.76, 0.22], [-0.14, 0.38, 0, 0.2, 0.76, 0.22]]
+    .forEach(([x, y, z, w, h, d]) => { const b = mk(new THREE.BoxGeometry(w, h, d), dark, true); b.position.set(x, y, z); s.add(b); });
+  s.position.copy(P(1.5, -5.9, 0)); s.scale.setScalar(1.15); props.shadow = s;
+  // 床の包帯（第36話の客）
+  const b = new THREE.Group(), bm = new THREE.MeshBasicMaterial({color: new THREE.Color(0xece3cc).convertSRGBToLinear()});
+  let px = 1.5, py = -4.9;
+  for (let i = 0; i < 14; i++) { const nx = 1.2 + 0.25 * Math.sin(i * 1.3), ny = py + 0.42; const seg = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.46), bm); seg.rotation.x = -Math.PI / 2; seg.rotation.z = Math.atan2(nx - px, ny - py); seg.position.copy(P((px + nx) / 2, (py + ny) / 2, 0.012)); b.add(seg); px = nx; py = ny; }
+  props.bandage = b;
+  for (const key in props) { props[key].visible = false; scene.add(props[key]); }
+}
+const byName = n => { let r = null; store.traverse(o => { if (!r && o.name === n) r = o; }); return r; };
+let saved = {};
+function setAnomaly(a) {
+  for (const key in props) props[key].visible = false;
+  const poster = byName("poster"), shin = saved.shin, rei = saved.rei;
+  if (poster) poster.material.map = saved.posterMap;
+  if (shin) shin.visible = true;
+  if (rei) rei.rotation.y = 0;
+  if (saved.tube) saved.tube.material = saved.tubeMat;
+  if (!a) return;
+  if (props[a.id]) props[a.id].visible = true;
+  if (a.id === "poster" && poster) poster.material.map = saved.posterX;
+  if (a.id === "noshin" && shin) shin.visible = false;
+  if (a.id === "reiback" && rei) rei.rotation.y = Math.PI;
+  if (a.id === "redlight" && saved.tube) saved.tube.material = new THREE.MeshBasicMaterial({color: 0xff2a2a});
+}
+
+// ---------------------------------------------------------------- 動き（Blender の xy で当たり判定）
+const pos = {x: 1.5, y: -3.6}; let yaw = 0, pitch = -0.08;
+const BLOCK = [[0.05, 3.9, 2.1, 4.7], [-1.12, -0.38, -3.42, 1.0], [-2.72, -1.98, -3.42, 1.0], [-4.1, -3.05, -4.8, 4.7], [-3.8, -1.3, -5.1, -4.45]];
+const free = (x, y) => x > -3.72 && x < 3.72 && y > -4.72 && y < 4.1 && !BLOCK.some(([a, b, c, d]) => x > a - R && x < b + R && y > c - R && y < d + R);
+function move(dx, dy) { if (free(pos.x + dx, pos.y)) pos.x += dx; if (free(pos.x, pos.y + dy)) pos.y += dy; }
+const keys = {}; addEventListener("keydown", e => keys[e.code] = true); addEventListener("keyup", e => keys[e.code] = false);
+const joy = {id: null, x0: 0, y0: 0, dx: 0, dy: 0}, look = {id: null, x: 0, y: 0};
+const cv = renderer.domElement;
+cv.addEventListener("pointerdown", e => {
+  if (!playing) return; cv.setPointerCapture(e.pointerId);
+  if (e.pointerType !== "mouse" && e.clientX < innerWidth / 2 && joy.id === null) { joy.id = e.pointerId; joy.x0 = e.clientX; joy.y0 = e.clientY; joy.dx = joy.dy = 0; const s = $("stick"); s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px"; s.style.display = "block"; }
+  else if (look.id === null) { look.id = e.pointerId; look.x = e.clientX; look.y = e.clientY; }
+});
+cv.addEventListener("pointermove", e => {
+  if (e.pointerId === joy.id) { let dx = e.clientX - joy.x0, dy = e.clientY - joy.y0; const l = Math.hypot(dx, dy), m = 50; if (l > m) { dx *= m / l; dy *= m / l; } joy.dx = dx / m; joy.dy = dy / m; $("stick").firstElementChild.style.transform = `translate(${dx}px,${dy}px)`; }
+  else if (e.pointerId === look.id) { yaw += (e.clientX - look.x) * 0.006; pitch = Math.max(-1.1, Math.min(1.0, pitch - (e.clientY - look.y) * 0.005)); look.x = e.clientX; look.y = e.clientY; }
+});
+const up = e => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy = 0; $("stick").style.display = "none"; $("stick").firstElementChild.style.transform = ""; } if (e.pointerId === look.id) look.id = null; };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+
+let tPrev = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now;
+  if (playing) {
+    const px = pos.x, py = pos.y;
+    let f = -joy.dy, s = joy.dx;
+    if (keys.KeyW || keys.ArrowUp) f += 1; if (keys.KeyS || keys.ArrowDown) f -= 1;
+    if (keys.KeyD) s += 1; if (keys.KeyA) s -= 1;
+    if (keys.ArrowLeft) yaw -= 1.8 * dt; if (keys.ArrowRight) yaw += 1.8 * dt;
+    const sp = 1.7 * dt, sy = Math.sin(yaw), cy = Math.cos(yaw);
+    move((sy * f + cy * s) * sp, (cy * f - sy * s) * sp);
+    lg.dist += Math.hypot(pos.x - px, pos.y - py); lg.time += dt; if (Math.abs(pitch) > 0.3) lg.detail += dt;
+    const min = Math.floor((now - st.t0) / 4000) % 60; $("clock").textContent = "2:" + String(min).padStart(2, "0");
+  }
+  if (props.float) props.float.rotation.y += dt * 0.8, props.float.position.y = 1.7 + 0.04 * Math.sin(now / 500);
+  const bob = playing && (Math.abs(joy.dy) + Math.abs(joy.dx) > 0.1 || keys.KeyW || keys.KeyS || keys.ArrowUp || keys.ArrowDown) ? 0.02 * Math.sin(now / 110) : 0;
+  cam.position.copy(P(pos.x, pos.y, EYE + bob)); cam.rotation.set(pitch, -yaw, 0);
+  renderer.render(scene, cam); requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- 音（BGM・効果音・声）
+const SND = ["bgm", "chime", "ok", "ng", "printer", "reveal", "tap", "v_intro", "v_good", "v_ok", "v_retry", "v_end", "v_miss", "v_none"];
+const au = {gen: 0, ctx: null, buf: {}, bgm: null, music: null, master: null, muted: false, q: Promise.resolve()};
+try { au.muted = localStorage.getItem("kbnight_mute") === "1"; } catch (e) {}
+function audioStart() {                                   // スマホは、ボタンを押したときでないと音を出せない
+  if (au.ctx) { au.ctx.resume(); return; }
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+  au.ctx = new AC(); au.master = au.ctx.createGain(); au.master.gain.value = au.muted ? 0 : 1; au.master.connect(au.ctx.destination);
+  au.music = au.ctx.createGain(); au.music.gain.value = 0.32; au.music.connect(au.master);
+  for (const n of SND) fetch("snd/" + n + ".mp3").then(r => r.arrayBuffer()).then(b => au.ctx.decodeAudioData(b)).then(d => {
+    au.buf[n] = d; if (n === "bgm") bgmOn(); if (n === "v_intro" && !au.introDone) { au.introDone = true; voice("v_intro"); }
+  }).catch(e => console.warn("音", n, e));
+}
+function sfx(n, g = 1) {
+  if (!au.ctx || !au.buf[n]) return null;
+  const s = au.ctx.createBufferSource(), v = au.ctx.createGain(); s.buffer = au.buf[n]; v.gain.value = g; s.connect(v); v.connect(au.master); s.start(); return s;
+}
+function bgmOn() {
+  if (!au.ctx || !au.buf.bgm || au.bgm) return;
+  const s = au.ctx.createBufferSource(), d = au.buf.bgm, x = d.getChannelData(0); s.buffer = d; s.loop = true;
+  let i = 0; while (i < x.length && i < d.sampleRate * 0.08 && Math.abs(x[i]) < 1e-3) i++;   // MP3 の頭の無音をとばす
+  const L = 32 * 60 / 78; if (i / d.sampleRate + L <= d.duration) { s.loopStart = i / d.sampleRate; s.loopEnd = s.loopStart + L; }  // 8小節ぴったりでループ
+  s.connect(au.music); s.start(0, s.loopStart); au.bgm = s;
+}
+function duck(on) { if (au.music) au.music.gain.setTargetAtTime(on ? 0.12 : 0.32, au.ctx.currentTime, 0.12); }
+function voice(n, delay = 0) {                            // 声は順番に。しゃべる間は BGM を下げる
+  const gen = au.gen;
+  au.q = au.q.then(() => new Promise(res => setTimeout(() => {
+    if (gen !== au.gen) return res();
+    const s = sfx(n, 1); if (!s) return res(); duck(true); s.onended = () => { duck(false); res(); };
+  }, delay * 1000)));
+}
+function voiceStop() { au.gen = (au.gen || 0) + 1; au.q = Promise.resolve(); }
+$("bMute").onclick = () => {
+  au.muted = !au.muted; $("bMute").textContent = au.muted ? "× 音なし" : "♪ 音あり"; $("bMute").setAttribute("aria-label", au.muted ? "音を出す" : "音を消す");
+  if (au.master) au.master.gain.value = au.muted ? 0 : 1;
+  try { localStorage.setItem("kbnight_mute", au.muted ? "1" : "0"); } catch (e) {}
+};
+if (au.muted) { $("bMute").textContent = "× 音なし"; $("bMute").setAttribute("aria-label", "音を出す"); }
+
+// ---------------------------------------------------------------- 夜の進行
+const fade = on => new Promise(r => { $("fade").style.opacity = on ? 1 : 0; setTimeout(r, 480); });
+function pick() {
+  if (st.night === 1) return null;                                     // 1晩目は、いつもの店
+  if (Math.random() < 0.4) return null;
+  let a; do a = ANOM[Math.floor(Math.random() * ANOM.length)]; while (last && a.id === last.id);
+  return a;
+}
+async function startNight() {
+  await fade(true);
+  cur = pick(); if (cur) last = cur; setAnomaly(cur);
+  pos.x = 1.5; pos.y = -3.6; yaw = 0; pitch = -0.08;
+  $("night").textContent = st.night; st.t0 = performance.now();
+  $("result").hidden = true; $("top").hidden = $("bottom").hidden = false; playing = true;
+  save(); sfx("chime", 0.8); await fade(false);
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function say(who, text) { return `<div class="say"><div class="face ${who}">${who === "rei" ? "レイ" : "シン"}</div><p>${esc(text)}</p></div>`; }
+function report(saidSome) {
+  if (!playing) return; playing = false; $("bottom").hidden = true;
+  lg.nights++; lg.says += saidSome ? 1 : 0; lg.decide.push((performance.now() - st.t0) / 1000);
+  const right = saidSome === !!cur; let h = ""; voiceStop(); sfx("tap", 0.6);
+  if (right) {
+    if (cur) st.found++;
+    sfx("ok", 0.8); if (mode === "endless" || st.night < GOAL) voice(cur ? "v_good" : "v_ok", 0.35);
+    h += `<h1>${st.night} 夜目　クリア</h1>` + say("rei", cur ? "…よく、見てますね" : "…問題ありません。次の夜です");
+    if (cur) h += `<div class="reveal">異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}</div>`;
+    st.night++;
+    if (mode === "five" && st.night > GOAL) return finish();
+    h += `<button class="go" id="bNext">${st.night} 夜目へ</button>`;
+  } else {
+    st.missed++;
+    sfx("ng", 0.9); sfx("reveal", 0.7); voice(cur ? "v_miss" : "v_none", 0.5);
+    if (mode === "endless") return finish();
+    voice("v_retry", 0.25);
+    h += `<h1 style="color:var(--red)">報告ミス</h1>` + say("shin", cur ? "ええっ！ 見のがしてました！" : "なにも、なかったのに…！");
+    h += `<div class="reveal">${cur ? `異変：<b>${esc(cur.where)}</b>　${esc(cur.what)}` : "この夜は、いつもの店でした"}</div>`;
+    h += say("rei", "…1晩目から、やりなおしです");
+    st.best = Math.max(st.best, st.night - 1); st.night = 1;
+    h += `<button class="go" id="bNext">1 夜目へ</button>`;
+  }
+  $("resultCard").innerHTML = h; $("result").hidden = false; save();
+  $("bNext").onclick = () => { voiceStop(); startNight(); }; $("bNext").focus();
+}
+// ---------------------------------------------------------------- 夜勤タイプ診断（16タイプ。遊び方から決める）
+// E 歩き回る／I その場で見る　S 細部を見る／N 全体を見る　T 疑う／F 信じる　J 即決／P じっくり
+// [キャラ, ひとことの肩書き, どこが似ているか, レイのひとこと]（4つの軸の組み合わせは内部だけで使い、画面には出さない）
+const TYPES = {
+  ESTJ: ["レイ", "巡回の鬼", "店じゅうを歩いて、すみずみまで見て、うたがって、すぐ決める。どんな客にも顔色ひとつ変えない、レイそのもの。", "…わたしと、同じです"],
+  ESTP: ["ターボババア", "時速100kmの見回り", "歩きながら細かい所をつかんで、あやしければ即報告。急いで来店するターボババアのように、決めるのも、まちがえるのも速い。", "…急がなくても、店は逃げません"],
+  ESFJ: ["シン", "がんばる新人", "歩いて、すみずみまで見て、それでも店を信じたい。おどろきながらも一生けんめいなシンに、そっくり。", "…シンさんより、よく見ています"],
+  ESFP: ["からかさお化け", "店内ではしゃぐ人", "歩き回るのが好きで、目に入るもの全部が楽しい。ぴょんぴょん回るからかさお化けのように、うたがうより楽しむ。", "…床は、ぬらさないでください"],
+  ENTJ: ["ぬらりひょん", "いつの間にか店長", "店じゅうを歩いて全体を見わたし、うたがわしきは即報告。気づけば店をしきっている、ぬらりひょん。", "…店長は、別にいます"],
+  ENTP: ["狼男", "勘で動く人", "歩き回って、ざっと見て「なんか変」と思ったら押す。まるいものに反応する狼男のように、勘で生きている。", "…まるいものには、気をつけて"],
+  ENFJ: ["河童", "ていねいな見回り", "歩いて全体を見守り、店を信じて、すっと決める。おじぎを返さずにいられない河童のように、ていねい。", "…おじぎは、浅めで"],
+  ENFP: ["一反木綿", "ふらりと寄りそう人", "歩くけれど、なんとなく。店を信じて、ゆっくり決める。寒そうな人に巻きつきに行く、一反木綿のやさしさ。", "…巻きつかないでください"],
+  ISTJ: ["キョンシー", "動かない防犯カメラ", "その場から動かず、細かく見て、うたがい、即断。両手をのばしたまま止まるキョンシーのように、ブレない。", "…まばたきは、してください"],
+  ISTP: ["猫又", "じーっと見る職人", "動かずに細部をじーっと見つめ、うたがいながら、じっくり決める。紙袋を見つめる猫又の目。", "…袋には、入らないでください"],
+  ISFJ: ["塗り壁", "まじめな見はり番", "その場で細かく見て、店を信じて、すぐ決める。ドアの前から動かない塗り壁のように、まじめ。", "…入口は、ふさがないでください"],
+  ISFP: ["透明人間", "気づいてほしい観察者", "その場で細部をゆっくり味わい、店を信じる。あいさつされると感動する透明人間のように、気づいてもらえるとうれしい。", "…ちゃんと、見えています"],
+  INTJ: ["吸血鬼", "夜の黒幕", "動かずに全体を見て、うたがい、即決。すべて計算どおりの吸血鬼。ただし、にんにくには弱い。", "…にんにくは、増量しておきます"],
+  INTP: ["化け狸", "だまされない店番", "動かず全体をながめ、うたがいながら、じっくり考える。化かす側の化け狸だから、化かしには引っかからない。", "…葉っぱは、お札ではありません"],
+  INFJ: ["座敷わらし", "静かな見守り役", "動かず全体を感じとり、店を信じて、すっと決める。30年、毎晩そっと来ていた座敷わらしのような、静かな勘。", "…お代は、いただいております"],
+  INFP: ["幽霊", "ふわっと夜番", "その場で、ぼんやり全体をながめ、店を信じて、ゆっくり決める。あったかいお茶で成仏しかける、幽霊のおだやかさ。", "…あったかいお茶、どうぞ"],
+};
+const CHARA_IMG = {"レイ": "rei", "シン": "shin", "ターボババア": "baba", "からかさお化け": "kasa", "ぬらりひょん": "nura", "狼男": "wolf", "河童": "kappa", "一反木綿": "ittan", "キョンシー": "kyon", "猫又": "neko", "塗り壁": "nuri", "透明人間": "toumei", "吸血鬼": "vamp", "化け狸": "tanu", "座敷わらし": "zashi", "幽霊": "yurei"};
+const clamp = v => Math.max(0, Math.min(1, v));
+function diagnose() {
+  const n = Math.max(1, lg.nights), d = lg.decide.slice().sort((a, b) => a - b), med = d.length ? d[d.length >> 1] : 18;
+  const sc = [clamp(lg.dist / n / 18), clamp(lg.detail / Math.max(1, lg.time) / 0.24), clamp(lg.says / n), clamp(1 - (med - 6) / 24)];
+  const ax = [["E", "I", "歩く", "見る"], ["S", "N", "細部", "全体"], ["T", "F", "疑う", "信じる"], ["J", "P", "即決", "熟考"]];
+  const code = ax.map((a, k) => sc[k] >= 0.5 ? a[0] : a[1]).join("");
+  return {code, sc, ax, t: TYPES[code]};
+}
+const GAME_URL = "https://henna-sekai.github.io/2am-konbini/";
+const getBest = () => { try { return +localStorage.getItem("kbnight_best") || 0; } catch (e) { return 0; } };
+function finish() {
+  const endless = mode === "endless", score = st.night - 1;        // 無限モード：まちがえる前までに、正しく報告できた夜の数
+  const best = endless ? Math.max(getBest(), score) : 0;
+  if (endless) try { localStorage.setItem("kbnight_best", best); } catch (e) {}
+  const lines = endless ? [["連続で見回った夜", score + "晩"], ["見つけた異変", st.found + "件"], ["自己ベスト", best + "晩"]]
+                        : [["見回り", "5晩"], ["見つけた異変", st.found + "件"], ["見のがし", st.missed + "件"]];
+  const r = diagnose(), [chara, title, desc, rei] = r.t;
+  const bars = r.ax.map((a, k) => { const p = Math.round(r.sc[k] * 100), on = r.sc[k] >= 0.5;
+    return `<div class="axis"><span class="${on ? "on" : ""}">${a[2]}</span><i><u style="width:${p}%"></u></i><span class="${on ? "" : "on"}">${a[3]}</span></div>`; }).join("");
+  const head = endless ? `無限モードで、${score}晩つづけて見回った。` : "深夜2時のコンビニで夜勤してきた。";
+  const text = `${head}\nあなたを店のキャラでたとえると【${chara}】タイプ（${title}）\n` + (endless ? "あなたは何晩もつ？" : `見つけた異変 ${st.found}件・見のがし ${st.missed}件\nあなたは何タイプ？`);
+  const full = text + "\n" + GAME_URL + "\n#深夜2時のコンビニ";
+  $("resultCard").innerHTML = `<h1${endless ? ' style="color:var(--red)"' : ""}>${endless ? "勤務終了（無限）" : "勤務終了"}</h1>${say("rei", endless ? "…ここまでです。おつかれさまでした" : "…おつかれさまでした。また、深夜2時に")}
+    <div class="receipt"><h2>深夜2時のコンビニ</h2><div class="c">${endless ? "無限モード" : "2:59"}　担当 レイ（見回り：あなた）</div>
+    ${lines.map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join("")}<hr>
+    <div class="type"><small>あなたを店のキャラでたとえると</small><img class="portrait" src="chara/${CHARA_IMG[chara]}.jpg" alt="${esc(chara)}" width="180" height="180"><b>${esc(chara)}</b><span>タイプ　${esc(title)}</span></div>${bars}
+    <div class="desc">${esc(desc)}</div><div class="like">レイ「${esc(rei)}」</div><hr>
+    <div class="l tot"><span>お給料</span><span>${endless ? `肉まん ${Math.max(1, score)}こ` : "肉まん 1こ"}</span></div><div class="red">深夜手当　異界払い</div></div>
+    ${endless ? '<div class="rank" id="rankBox"></div>' : ""}
+    <div class="share">
+      <a class="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(GAME_URL)}&hashtags=${encodeURIComponent("深夜2時のコンビニ")}">Xでシェア</a>
+      <a class="line" target="_blank" rel="noopener" href="https://line.me/R/share?text=${encodeURIComponent(full)}">LINEで送る</a>
+      <button class="cp" id="bCopy">結果をコピー</button>${navigator.share ? '<button class="cp" id="bShare">ほかのアプリで共有</button>' : ""}
+    </div>
+    <textarea id="shareTxt" rows="5" readonly hidden></textarea>
+    <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
+    <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>`;
+  $("result").hidden = false; sfx("printer", 0.7); voice("v_end", 0.9);
+  if (endless) showRank($("rankBox"), {score, type: chara});
+  $("bCopy").onclick = async () => {
+    try { await navigator.clipboard.writeText(full); $("bCopy").textContent = "コピーしました"; return; } catch (e) {}
+    const ta = $("shareTxt"); ta.value = full; ta.hidden = false; ta.focus(); ta.select(); $("bCopy").textContent = "下の文を長押しでコピー";
+  };
+  if ($("bShare")) $("bShare").onclick = () => navigator.share({text: full}).catch(() => {});
+  $("bAgain").onclick = () => begin(mode);
+  $("bOther").onclick = () => begin(endless ? "five" : "endless");
+  save();
+}
+function begin(m) {
+  mode = m; st = {night: 1, found: 0, missed: 0, best: 0, t0: 0}; lg = newLog(); last = null;
+  $("goal").textContent = m === "endless" ? "∞" : String(GOAL); voiceStop(); startNight();
+}
+
+// ---------------------------------------------------------------- 無限モードのランキング
+// 置き場所は2通り：
+//  ・GitHub Pages など普通のサイト → Firebase（だれでも見られる。登録したい人だけ Google でログイン）
+//  ・claude.ai の中 → そのページの共有データ
+// ranks/<その人のid> に1人1件：{name, best, type, at}。書けるのは自分の分だけ（Firestore のルールで守る）
+// Firebase の設定。Firebase コンソールの「ウェブアプリの設定」をそのまま貼る（公開してよい値）。null のあいだは「準備中」
+const FIREBASE = null;
+const FB_VER = "10.12.2";
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({code: "timeout"}), ms))]);
+let backendP = null;
+function getBackend() {
+  return backendP ||= (async () => {
+    const c = window.claude;
+    if (c && c.use) {                                          // claude.ai の中
+      const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+      const id = user ? await user.id() : null;
+      return {kind: "claude", id: () => id, needLogin: false,
+        canWrite: async () => !!(id && await user.can("data.write").catch(() => null) !== false),
+        list: async () => (await db.collection("ranks").orderBy("best", "desc").limit(30).get()).docs.map(d => ({id: d.id, ...d.data()})),
+        save: (uid, v) => db.doc("ranks/" + uid).set({...v, at: Date.now()})};
+    }
+    if (!FIREBASE) return null;
+    const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
+    const [A, Au, F] = await Promise.all(["firebase-app.js", "firebase-auth.js", "firebase-firestore.js"].map(f => import(base + f)));
+    const app = A.initializeApp(FIREBASE), auth = Au.getAuth(app), db = F.getFirestore(app);
+    await auth.authStateReady();
+    return {kind: "firebase", id: () => auth.currentUser ? auth.currentUser.uid : null, needLogin: true,
+      canWrite: async () => !!auth.currentUser,
+      login: async () => (await Au.signInWithPopup(auth, new Au.GoogleAuthProvider())).user.uid,
+      logout: () => Au.signOut(auth),
+      list: async () => (await F.getDocs(F.query(F.collection(db, "ranks"), F.orderBy("best", "desc"), F.limit(30)))).docs.map(d => ({id: d.id, ...d.data()})),
+      save: (uid, v) => F.setDoc(F.doc(db, "ranks", uid), {...v, at: F.serverTimestamp()})};
+  })().catch(e => { backendP = null; throw e; });
+}
+const inApp = () => /Line\/|Instagram|FBAN|FBAV|TikTok|YouTube|; wv\)/i.test(navigator.userAgent);
+async function showRank(box, mine) {
+  box.innerHTML = '<h3>無限モード ランキング</h3><ol><li><span></span><span class="n">読みこみ中…</span><span></span></li></ol><p class="rnote"></p>';
+  const ol = box.querySelector("ol"), note = box.querySelector(".rnote");
+  let be = null;
+  try { be = await withTimeout(getBackend(), 15000); } catch (e) {}
+  if (!be) { ol.innerHTML = ""; note.textContent = FIREBASE || window.claude ? "ランキングを読みこめませんでした" : "ランキングは準備中です"; return; }
+  let rows = [];
+  const load = async () => {
+    rows = (await withTimeout(be.list(), 10000)).filter(d => typeof d.best === "number");
+    ol.innerHTML = "";
+    if (!rows.length) { ol.innerHTML = '<li><span></span><span class="n">まだだれもいません</span><span></span></li>'; return; }
+    rows.slice(0, 20).forEach((d, k) => {
+      const li = document.createElement("li"); if (d.id === be.id()) li.className = "me";
+      const a = document.createElement("span"); a.textContent = (k + 1) + "位";
+      const b = document.createElement("span"); b.className = "n"; b.textContent = String(d.name || "名なし").slice(0, 10) + " ";
+      const sm = document.createElement("small"); sm.textContent = typeof d.type === "string" ? (TYPES[d.type] ? TYPES[d.type][0] : d.type).slice(0, 8) : ""; b.appendChild(sm);
+      const c = document.createElement("span"); c.textContent = d.best + "晩";
+      li.append(a, b, c); ol.appendChild(li);
+    });
+  };
+  try { await load(); } catch (e) { ol.innerHTML = ""; note.textContent = "ランキングを読みこめませんでした"; return; }
+  if (!mine) {
+    if (be.kind === "firebase" && be.id()) addLogout();
+    note.textContent = note.textContent || (be.kind === "firebase" ? "無限モードを遊んだあとに、登録できます（登録したい人だけ）" : "");
+    return;
+  }
+  function addLogout() {
+    const o = document.createElement("button"); o.className = "linkb"; o.textContent = "ログアウト";
+    o.onclick = async () => { await be.logout(); o.remove(); showRank(box, mine); }; box.appendChild(o);
+  }
+  if (be.kind === "firebase" && !be.id()) {                    // ログインは、登録したい人だけ
+    const lb = document.createElement("button"); lb.className = "go"; lb.textContent = "Googleでログインして登録"; box.appendChild(lb);
+    note.textContent = `${mine.score}晩。ランキングに名前をのせたい人だけ、ログインしてください（のせるのはニックネームだけです）`;
+    lb.onclick = async () => {
+      lb.disabled = true;
+      try { await be.login(); lb.remove(); showRank(box, mine); }
+      catch (e) {
+        lb.disabled = false;
+        const c = e && e.code || "";
+        note.textContent = c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "ログインをやめました"
+          : inApp() || c === "auth/popup-blocked" || c === "auth/operation-not-supported-in-this-environment"
+            ? "アプリの中のブラウザではログインできないことがあります。右上のメニューから「ブラウザで開く」を選んでください"
+            : "ログインできませんでした。もう一度おしてください";
+      }
+    };
+    return;
+  }
+  const id = be.id(), mineRow = rows.find(d => d.id === id);
+  if (!(await be.canWrite())) { note.textContent = "このページは見るだけの共有なので、ランキングへの登録はできません"; return; }
+  if (be.kind === "firebase") addLogout();
+  if (mineRow && mineRow.best >= mine.score) { note.textContent = `あなたの記録：${mineRow.best}晩（今回は更新ならず）`; return; }
+  const form = document.createElement("div"); form.className = "rform";
+  const inp = document.createElement("input"); inp.maxLength = 10; inp.placeholder = "ニックネーム"; inp.setAttribute("aria-label", "ニックネーム");
+  try { inp.value = (mineRow && mineRow.name) || localStorage.getItem("kbnight_name") || ""; } catch (e) {}
+  const btn = document.createElement("button"); btn.textContent = "登録";
+  form.append(inp, btn); box.insertBefore(form, note.nextSibling);
+  note.textContent = `${mine.score}晩で登録できます。本名ではなく、ニックネームを入れてください`;
+  btn.onclick = async () => {
+    const name = inp.value.trim().slice(0, 10); if (!name) { inp.focus(); return; }
+    btn.disabled = true;
+    try {
+      await withTimeout(be.save(id, {name, best: mine.score, type: mine.type}), 10000);
+      try { localStorage.setItem("kbnight_name", name); } catch (e) {}
+      form.remove(); note.textContent = "登録しました"; await load();
+    } catch (e) { btn.disabled = false; note.textContent = e && e.code === "invalid_argument" ? "このページでは登録できません（見るだけの共有）" : "登録できませんでした。もう一度おしてください"; }
+  };
+}
+$("bNone").onclick = () => report(false); $("bSome").onclick = () => report(true);
+addEventListener("keydown", e => { if (!playing) return; if (e.code === "KeyN") report(false); if (e.code === "KeyY") report(true); });
+function save() { try { localStorage.setItem("kbnight", JSON.stringify({night: st.night, found: st.found, missed: st.missed})); } catch (e) {} }
+
+// ---------------------------------------------------------------- 読みこみ
+function boot(prev) {
+  if (prev && prev.night) Object.assign(st, prev);
+  window.claude?.hot?.snapshot?.(() => ({night: st.night, found: st.found, missed: st.missed}));
+  const tl = new THREE.TextureLoader();
+  // ページの安全設定で data: URL が読めないので、JSON の中の店データを自分でほどいて GLB にしてから渡す
+  const onLoad = g => {
+    store = g.scene; restyle(store); scene.add(store); buildProps();
+    const poster = byName("poster");
+    if (poster) { poster.material = poster.material.clone(); saved.posterMap = poster.material.map; }
+    tl.load("poster_x.jpg", t => { t.encoding = THREE.sRGBEncoding; t.flipY = false; saved.posterX = t; });
+    // レイとシンは部品ごとに分かれているので、まとめて動かせるようにする
+    const group = (pre, at) => { const g = new THREE.Group(); g.position.copy(at); scene.add(g); const ps = []; store.traverse(o => { if (o.name.startsWith(pre) && !(o.parent && o.parent.name.startsWith(pre))) ps.push(o); }); ps.forEach(o => g.attach(o)); return ps.length ? g : null; };
+    store.updateMatrixWorld(true);
+    saved.rei = group("rei_", P(1.6, 3.25, 0)); saved.shin = group("shin_", P(2.62, 3.3, 0));
+    const tubes = []; store.traverse(o => { if (o.isMesh && /^tube/.test(o.name)) tubes.push(o); });
+    const near = P(1.0, 0.8, 2.8); const ctr = m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.getCenter(new THREE.Vector3()).applyMatrix4(m.matrixWorld); }; tubes.sort((a, b) => ctr(a).distanceTo(near) - ctr(b).distanceTo(near));
+    saved.tube = tubes[0] || null; if (saved.tube) saved.tubeMat = saved.tube.material;
+    $("barTxt").textContent = "準備ができました"; $("bar").firstElementChild.style.width = "100%";
+    $("bStart").disabled = false; $("bEndless").disabled = false; $("bStart").focus();
+    requestAnimationFrame(frame);
+  };
+  const fail = err => { console.error(err); $("barTxt").textContent = "店を読みこめませんでした。ページを開きなおしてください"; };
+  const fl = new THREE.FileLoader(); fl.setResponseType("json");
+  fl.load("store.json", j => {
+    try {
+      const b64 = j.buffers[0].uri.split(",")[1], bin = atob(b64), n = bin.length, pad = (4 - n % 4) % 4;
+      delete j.buffers[0].uri;
+      let js = new TextEncoder().encode(JSON.stringify(j)); const jp = (4 - js.length % 4) % 4;
+      const tot = 12 + 8 + js.length + jp + 8 + n + pad, buf = new ArrayBuffer(tot), dv = new DataView(buf), u8 = new Uint8Array(buf);
+      dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, tot, true);
+      dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20); u8.fill(0x20, 20 + js.length, 20 + js.length + jp);
+      let o = 20 + js.length + jp; dv.setUint32(o, n + pad, true); dv.setUint32(o + 4, 0x004E4942, true); o += 8;
+      for (let i = 0; i < n; i++) u8[o + i] = bin.charCodeAt(i);
+      new THREE.GLTFLoader().parse(buf, "", onLoad, fail);
+    } catch (err) { fail(err); }
+  }, e => {
+    const tot = e.total || 4400000; $("bar").firstElementChild.style.width = Math.min(100, 100 * e.loaded / tot) + "%";
+    $("barTxt").textContent = `店を読みこみ中… ${(e.loaded / 1048576).toFixed(1)} MB`;
+  }, fail);
+}
+if (location.hash === "#debug") window.__kb = {cur: () => cur, setCur: a => { cur = a; setAnomaly(a); }, finish, begin, setNight: n => { st.night = n; }, setMode: m => { mode = m; }, setLog: o => Object.assign(lg, o), scene, saved, setAnomaly, ANOM, pos, look: (y, p) => { yaw = y; pitch = p; }, st: () => st};
+$("bStart").onclick = () => { audioStart(); $("intro").hidden = true; begin("five"); };
+$("bEndless").onclick = () => { audioStart(); $("intro").hidden = true; begin("endless"); };
+$("bRank").onclick = () => {
+  $("resultCard").innerHTML = '<div class="rank" id="rankBox"></div><button class="go" id="bClose">もどる</button>'; $("result").hidden = false;
+  $("bClose").onclick = () => { $("result").hidden = true; }; showRank($("rankBox"), null);
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}
+</script>
