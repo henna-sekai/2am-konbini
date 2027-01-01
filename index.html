@@ -88,7 +88,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .shop .omikuji .fortune-list span{display:flex;align-items:center;gap:8px;font-size:14px}
 .shop .omikuji .fortune-list i{display:inline-block;width:19px;height:19px;border-radius:4px;border:1px solid #816a53}
 .shop .omikuji .fortune-result{min-height:48px;display:grid;place-items:center;padding:8px;border:1px dashed #ba7c46;border-radius:8px;font-weight:bold;text-align:center;color:#a32e42;background:#fffdf8;margin:8px 0}
-.shop .omikuji .go+.go{margin-top:6px}
+.shop .item .go{padding:0 10px}
+.shopcta{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:64px;margin:14px 0 0;padding:8px 14px;background:#a32e42;color:#fff;border:3px solid #ffd34d;text-align:left;line-height:1.25}
+.shopcta i{font-style:normal;font-size:30px;line-height:1}.shopcta b{display:block;font-size:20px}#intro .modes{flex-wrap:nowrap}#intro .modes .go{flex:1;padding:0 6px}
+.shopcta small{display:block;font-size:min(13px,3.7vw);font-weight:700}
+.freenote{display:inline-block;background:#1c7a40;color:#fff;border-radius:999px;padding:3px 14px;font-size:14px;font-weight:900}
+.shop .step{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font-size:17px;line-height:1.3;text-align:left;color:var(--ink)}
+.shop .step i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#1d2436;color:#fff;font-style:normal;font-size:16px}
+.shop .step em{flex:none;margin-left:auto;border-radius:999px;padding:2px 10px;font-style:normal;font-size:13px;color:#fff;background:#a32e42}.shop .step em.free{background:#1c7a40}
 body.goldr .receipt{background:linear-gradient(160deg,#fff6d8,#f3d77a 55%,#fff3c8);border:3px solid #c9a227}
 .rform button{min-height:44px;font-size:16px;background:var(--orange);color:#fff}.rnote{font-size:13px;color:#6b5a3e;margin:6px 0 0;text-align:center}
 #shareTxt{width:100%;font:inherit;font-size:13px;border-radius:8px;border:1px solid #ccc;padding:6px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}.receipt .red{color:var(--red);font-weight:900;text-align:center;margin-top:8px}
@@ -117,9 +124,10 @@ body.goldr .receipt{background:linear-gradient(160deg,#fff6d8,#f3d77a 55%,#fff3c
     <div class="rule"><b>其の三</b>　5晩つづけて正しく報告できたら、勤務終了<br><b>無限モード</b>　まちがえるまで、夜は終わらない。何晩つづくか、ランキングで競う</div>
     <p style="font-size:14px;color:#6b5a3e">1晩目は、いつもの店です。よく覚えておいてください。</p>
     <div id="bar"><i></i></div><div id="barTxt">店を読みこみ中…</div>
+    <p><span class="freenote">ゲームは無料で遊べます</span></p>
     <div class="modes"><button class="go" id="bStart" disabled>5晩モード</button><button class="go alt" id="bEndless" disabled>無限モード</button></div>
+    <button class="shopcta" id="bShop"><i aria-hidden="true">🛍️</i><span><b>ショップ・応援</b><small>無料おみくじ・有料着せ替え</small></span></button>
     <button class="linkb" id="bRank">無限モードのランキングを見る</button>
-    <button class="linkb" id="bShop">ショップ（見た目・アニメにお名前）</button>
     <button class="linkb" id="bFb">開発者にコメントする</button>
   </div>
 </div>
@@ -437,6 +445,7 @@ function finish(quiet) {
     <p style="font-size:14px;color:#6b5a3e">アニメ本編も、深夜2時に。</p>
     <button class="linkb" id="bFb2">開発者にコメントする</button>
     <div class="modes"><button class="go" id="bAgain">もう一度（${endless ? "無限" : "5晩"}）</button><button class="go alt" id="bOther">${endless ? "5晩モード" : "無限モード"}へ</button></div>
+    <button class="shopcta" id="bShop2"><i aria-hidden="true">🛍️</i><span><b>ショップ・応援</b><small>無料おみくじ・有料着せ替え</small></span></button>
     <button class="linkb toTitle">タイトル画面へ</button>`;
   $("result").hidden = false; if (!quiet) { sfx("printer", 0.7); voice("v_end", 0.9); }
   if (endless) showRank($("rankBox"), st.revives ? null : {score, type: chara}, st.revives);
@@ -446,6 +455,7 @@ function finish(quiet) {
   };
   if ($("bShare")) $("bShare").onclick = () => navigator.share({text: full}).catch(() => {});
   $("bFb2").onclick = () => showFeedback(() => finish(true));
+  $("bShop2").onclick = () => openShop(() => { finish(true); $("bShop2").focus(); });
   $("bAgain").onclick = () => begin(mode);
   $("bOther").onclick = () => begin(endless ? "five" : "endless");
   save();
@@ -722,6 +732,8 @@ function applyLook() {
   if (saved.rei) saved.rei.traverse(o => { if (o.isMesh && o.material && o.material.name === "rei_blazer") { o.userData.c0 = o.userData.c0 || o.material.color.clone(); o.material.color.copy(uni ? new THREE.Color(UNI_COL[uni]).convertSRGBToLinear() : o.userData.c0); } });
   document.body.classList.toggle("goldr", !!(owned.gold && equip.gold));
 }
+let shopBack = null;   // もどる先（タイトル、または結果画面）
+function openShop(back) { shopBack = back; showShop(); $("result").scrollTop = 0; }
 function showShop() {
   const row = it => {
     const own = !!owned[it.id], on = it.group ? equip[it.group] === it.id : !!equip[it.id];
@@ -733,23 +745,31 @@ function showShop() {
   const cbuy = BOOTH.credit || BOOTH.shop;
   const packOwned = FORTUNES.every(f=>!!owned[f.id]);
   const fortuneRows = FORTUNES.map(f=>`<span><i style="background:${f.color}"></i>${f.rank}：新春制服・${esc(f.item)}</span>`).join("");
-  const fortunePack = `<div class="item omikuji${packOwned?" own":""}"><h3>🎍 深夜のおみくじ（無料）<small>${packOwned?"もっています":"応援セット ¥100"}</small></h3>
+  const omikuji = `<div class="item omikuji"><h3>🎍 深夜のおみくじ（無料）</h3>
     <p>今年も深夜には、よくあること。無料でおみくじを引いて、おすすめの制服を見つけてください。</p>
     <div class="fortune-list">${fortuneRows}</div><div id="fortuneResult" role="status" aria-live="polite" class="fortune-result">運勢は3種類・各1/3</div>
-    <button class="go alt" id="fortuneDraw">無料でおみくじを引く</button>
-    <p>応援セットは新春制服3着すべて＋お名前掲載申込み。購入結果に抽選や性能差はありません。換金・譲渡不可。ゲームは無料で遊べます。</p>
+    <button class="go alt" id="fortuneDraw">無料でおみくじを引く</button></div>`;
+  const pack = `<div class="item omikuji pack${packOwned?" own":""}"><h3>🎁 新春応援セット<small>${packOwned?"もっています":"応援セット ¥100"}</small></h3>
+    <p>新春制服3着（祝紅・琥珀・雪藍）すべて＋お名前掲載申込み。おみくじの結果に関係なく、3着とも使えます。購入結果に抽選や性能差はありません。換金・譲渡不可。</p>
     ${packOwned?'':BOOTH.omikuji?`<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px" href="${esc(BOOTH.omikuji)}" target="_blank" rel="noopener">100円の応援セットを買う</a>`:'<button class="go" disabled>応援セット（販売準備中）</button>'}</div>`;
-  $("resultCard").innerHTML = `<h1>ショップ</h1>${say("rei", "…見た目が変わるだけです。勝ち負けには、関係ありません")}
-    <div class="shop">${fortunePack}${ITEMS.filter(it=>!it.fortune || owned[it.id]).map(row).join("")}
+  const step = (n, t, tag, free) => `<h2 class="step">${n ? `<i>${n}</i>` : ""}<span>${t}</span>${tag ? `<em${free ? ' class="free"' : ""}>${tag}</em>` : ""}</h2>`;
+  $("resultCard").innerHTML = `<h1>ショップ・応援</h1>${say("rei", "…見た目が変わるだけです。勝ち負けには、関係ありません")}
+    <p><span class="freenote">ゲームとおみくじは無料</span></p>
+    <div class="shop">${step(1, "おみくじを引く", "無料", true)}${omikuji}
+    ${step(2, "制服3着を受取", "有料 ¥100")}${pack}
+    ${step(3, "合言葉を入れて、着せ替え")}
     <div class="code"><input id="shopCode" maxlength="24" placeholder="合言葉（例：YAKIN-XXXX-XXXX-XXXX）" aria-label="合言葉" autocomplete="off"><button id="shopApply">入れる</button></div>
     <p class="rnote" id="shopNote">BOOTHで買うと、合言葉がダウンロードできます。この端末のブラウザに保存されます（ほかの端末では、もう一度入れてください）</p>
+    ${ITEMS.filter(it=>it.fortune && owned[it.id]).map(row).join("")}
+    ${step(0, "ほかの見た目アイテム", "有料")}${ITEMS.filter(it=>!it.fortune).map(row).join("")}
+    ${step(0, "アニメで応援", "有料")}
     <div class="item credit"><h3>アニメにお名前をのせる<small>¥100</small></h3><p>アニメ『深夜2時のコンビニ』の次の話の最後に「応援してくれた人」として、お名前（ニックネーム）をのせます。BOOTHでお名前掲載または新春応援セットをご購入後、注文番号とのせたい名前を送ってください（掲載は希望者のみ）</p>
       ${cbuy ? `<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px" href="${esc(cbuy)}" target="_blank" rel="noopener">BOOTHで買う</a>` : `<button class="go" disabled>BOOTHで買う（準備中）</button>`}
       <input id="crOrder" maxlength="20" inputmode="numeric" placeholder="BOOTHの注文番号" aria-label="注文番号"><input id="crName" maxlength="20" placeholder="のせたい名前（20字まで・本名は書かないで）" aria-label="のせたい名前">
       <button class="go alt" id="crSend">名前を送る</button><p class="rnote" id="crNote">注文を確かめてから、のせます。のせる話は、確かめたあとに作る話です</p></div>
     </div><div class="modes"><button class="go alt" id="shopBack">もどる</button></div>`;
   $("result").hidden = false;
-  $("shopBack").onclick = () => { $("result").hidden = true; };
+  $("shopBack").onclick = () => shopBack();
   $("resultCard").querySelectorAll("[data-eq]").forEach(b => b.onclick = () => {
     const it = ITEMS.find(x => x.id === b.dataset.eq);
     if (it.group) equip[it.group] = equip[it.group] === it.id ? null : it.id; else equip[it.id] = !equip[it.id];
@@ -806,7 +826,7 @@ function showShop() {
     } catch (e) { $("crSend").disabled = false; note.textContent = "送れませんでした。時間をおいて、もう一度おしてください"; mailNote(); }
   };
 }
-$("bShop").onclick = showShop;
+$("bShop").onclick = () => openShop(() => { $("result").hidden = true; });
 
 // ---------------------------------------------------------------- 開発者へのコメント（Firestore の feedback に1件ずつ。読めるのは開発者だけ）
 function showFeedback(back) {
