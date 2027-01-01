@@ -84,7 +84,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .shop .code{display:flex;gap:8px;margin:10px 0}.shop .code input,.shop .credit input{flex:1;width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #ccc;border-radius:10px;color:#222;background:#fff;user-select:text;-webkit-user-select:text}
 .shop .credit input{margin:4px 0}.shop .code button{min-height:44px;background:var(--orange);color:#fff;font-size:16px}
 .shop .omikuji{border:2px solid #b53346;background:linear-gradient(150deg,#fffaf0,#fff1df)}
-.shop .omikuji h3{color:#a32e42}.shop .omikuji .fortune-list{display:grid;gap:5px;margin:8px 0}
+.shop .omikuji h3{color:#a32e42;flex-wrap:wrap;gap:0 8px;white-space:nowrap;font-size:min(17px,4.6vw)}.shop .omikuji .fortune-list{display:grid;gap:5px;margin:8px 0}
 .shop .omikuji .fortune-list span{display:flex;align-items:center;gap:8px;font-size:14px}
 .shop .omikuji .fortune-list i{display:inline-block;width:19px;height:19px;border-radius:4px;border:1px solid #816a53}
 .shop .omikuji .fortune-result{min-height:48px;display:grid;place-items:center;padding:8px;border:1px dashed #ba7c46;border-radius:8px;font-weight:bold;text-align:center;color:#a32e42;background:#fffdf8;margin:8px 0}
@@ -733,7 +733,7 @@ function showShop() {
   const cbuy = BOOTH.credit || BOOTH.shop;
   const packOwned = FORTUNES.every(f=>!!owned[f.id]);
   const fortuneRows = FORTUNES.map(f=>`<span><i style="background:${f.color}"></i>${f.rank}：新春制服・${esc(f.item)}</span>`).join("");
-  const fortunePack = `<div class="item omikuji${packOwned?" own":""}"><h3>🎍 深夜のおみくじ<small>${packOwned?"もっています":"¥100"}</small></h3>
+  const fortunePack = `<div class="item omikuji${packOwned?" own":""}"><h3>🎍 深夜のおみくじ（無料）<small>${packOwned?"もっています":"応援セット ¥100"}</small></h3>
     <p>今年も深夜には、よくあること。無料でおみくじを引いて、おすすめの制服を見つけてください。</p>
     <div class="fortune-list">${fortuneRows}</div><div id="fortuneResult" role="status" aria-live="polite" class="fortune-result">運勢は3種類・各1/3</div>
     <button class="go alt" id="fortuneDraw">無料でおみくじを引く</button>
