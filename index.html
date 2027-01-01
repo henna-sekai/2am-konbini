@@ -750,7 +750,7 @@ function showShop() {
     <div class="fortune-list">${fortuneRows}</div><div id="fortuneResult" role="status" aria-live="polite" class="fortune-result">運勢は3種類・各1/3</div>
     <button class="go alt" id="fortuneDraw">無料でおみくじを引く</button></div>`;
   const pack = `<div class="item omikuji pack${packOwned?" own":""}"><h3>🎁 新春応援セット<small>${packOwned?"もっています":"応援セット ¥100"}</small></h3>
-    <p>新春制服3着（祝紅・琥珀・雪藍）すべて＋お名前掲載申込み。おみくじの結果に関係なく、3着とも使えます。購入結果に抽選や性能差はありません。換金・譲渡不可。</p>
+    <p>新春制服3着（祝紅・琥珀・雪藍）すべて＋お名前掲載申込み。デジタル新春応援カード（PNG）も同梱。ニックネーム掲載は希望者のみ・注文確認後。おみくじの結果に関係なく、3着とも使えます。購入結果に抽選や性能差はありません。換金・譲渡不可。</p>
     ${packOwned?'':BOOTH.omikuji?`<a class="go" style="display:block;text-align:center;text-decoration:none;line-height:44px;background:#a32e42" href="${esc(BOOTH.omikuji)}" target="_blank" rel="noopener">応援セットを購入 ¥100</a>`:'<button class="go" disabled>応援セット（販売準備中）</button>'}</div>`;
   const step = (n, t, tag, free) => `<h2 class="step">${n ? `<i>${n}</i>` : ""}<span>${t}</span>${tag ? `<em${free ? ' class="free"' : ""}>${tag}</em>` : ""}</h2>`;
   $("resultCard").innerHTML = `<h1>ショップ・応援</h1>${say("rei", "…見た目が変わるだけです。勝ち負けには、関係ありません")}
