@@ -1,13 +1,14 @@
 {
   "name": "konbini-battle",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node --test tests/core.test.mjs",
-    "test:e2e": "node tests/e2e.mjs",
-    "balance": "node tools/balance.mjs"
+    "test": "node --test tests/core.test.mjs tests/run.test.mjs",
+    "test:e2e": "node tests/e2e.mjs && node tests/e2e-night.mjs",
+    "balance": "node tools/balance.mjs",
+    "balance:run": "node tools/balance-run.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",

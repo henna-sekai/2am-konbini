@@ -187,7 +187,63 @@ function makeHitotsume() {
     rings.forEach((r, i) => { const on = (mv === 2 || (mv === 3 && !S.fake)) && st === "strike" && q > .8; r.visible = on; if (!on) return; const z = cl((q - .8 - i * .05) * 6); r.position.set(0, 1.08, .5 + z * 1.4); r.scale.setScalar(.4 + z * 2.4); r.material.opacity = 1 - z * .5; });
   }};
 }
-export const makeYokai = id => ({tofu: makeTofu, chochin: makeChochin, hitotsume: makeHitotsume})[id]();
+// ------------------------------------------------------------------ から傘
+function makeKasa() {
+  const root = group(), body = group(root, [0, .55, 0]), spin = group(body), paper = toon(0x8b3fb0, {side: 2});
+  part(G.lathe([[.66, -.2], [.6, -.04], [.44, .26], [.24, .55], [.05, .74], [0, .76]], 12), paper, {parent: spin, line: .018});
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; part(G.tube(.012, .012, 1.12, 5), 0x3b1750, {parent: spin, at: [Math.sin(a) * .335, .27, Math.cos(a) * .335], rot: [Math.cos(a) * -.6, 0, Math.sin(a) * .6], line: 0}); }
+  part(new THREE.TorusGeometry(.5, .028, 6, 24), 0xf3e9ff, {parent: spin, at: [0, .15, 0], rot: [Math.PI / 2, 0, 0], line: 0}); part(G.ball(.06, 12, 10), 0xf2c84b, {parent: spin, at: [0, .79, 0]});
+  const inside = new THREE.Mesh(new THREE.CircleGeometry(.62, 24), flat(0x2a1038, {side: 2})); inside.rotation.x = -Math.PI / 2; inside.position.y = -.17; spin.add(inside);
+  const leg = group(body, [0, -.2, 0]); part(G.tube(.06, .05, .62, 12), 0xc2402e, {parent: leg, at: [0, -.3, 0]}); part(G.box(.26, .06, .34, .02), 0x8d6128, {parent: leg, at: [0, -.63, .04]}); for (const z of [-.06, .13]) part(G.box(.22, .1, .05, .01), 0x8d6128, {parent: leg, at: [0, -.7, z]});
+  const fm = new THREE.Mesh(new THREE.PlaneGeometry(.95, .95), new THREE.MeshBasicMaterial({transparent: true, depthWrite: false, map: canvasTex(640, 640, () => {})})); fm.position.set(0, .22, .56); fm.rotation.x = -.5; fm.renderOrder = 2; body.add(fm); let cur = "";
+  const face = (k, lid) => { const key = k + Math.round(lid * 10); if (key === cur) return; cur = key; const t = fm.material.map, g = t.userData.g; g.setTransform(.64, 0, 0, .64, 0, 0); g.clearRect(0, 0, 1000, 1000); g.lineCap = g.lineJoin = "round"; const X = 500, Y = 400, R = 215;
+    if (k === "open") { g.fillStyle = "#fff"; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill(); swirl(g, X, Y, R - 15); g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke(); mouth(g, 500, 760, 110, 60); t.needsUpdate = true; return; }
+    if (k === "hurt") { ln(g, 34, [[300, 300], [620, 400], [300, 500]]); mouth(g, 500, 760, 120, 80); t.needsUpdate = true; return; }
+    if (k === "win") { ln(g, 36, [[300, 450], [500, 200, 700, 450]]); mouth(g, 500, 740, 150, 90); t.needsUpdate = true; return; }
+    const red = k === "strike" || k === "big"; eye(g, X, Y, R, R * (.35 + .65 * lid), {iris: red ? "#ff3a20" : "#f2b400", pup: red ? .32 : .5}); if (red || k === "c1") { ln(g, 36, [[270, 120], [500, 200]]); ln(g, 36, [[730, 120], [500, 200]]); }
+    if (k === "c0") { ln(g, 26, [[400, 770], [500, 700, 600, 770]]); g.fillStyle = "#7fd0ff"; g.beginPath(); g.ellipse(740, 560, 30, 60, 0, 0, 7); g.fill(); } else mouth(g, 500, 745, red ? 190 : 130, red ? 95 : 62); if (red) { g.fillStyle = "#fff"; g.fillRect(400, 655, 60, 50); g.fillRect(540, 655, 60, 50); } t.needsUpdate = true; };
+  const tongue = new Ribbon(toon(0xff5a7d)); root.add(tongue.mesh); const tip = V(0, .2, .8), cu = V(0, .2, .8);
+  const drops = [0, 1, 2, 3].map(() => { const d = group(root); part(G.lathe([[0, -.13], [.1, -.07], [.12, .02], [.06, .15], [0, .26]], 14), flat(0x4fc3ff), {parent: d, line: .013}); part(G.ball(.03, 8, 6), flat(0xffffff), {parent: d, at: [-.04, .02, .1], line: 0}); return d; });
+  return {root, body, head: body, focus: V(0, .5, .5), pose(S) {
+    const {st, mv, p, q, t, k} = S, L = st === "strike" ? lunge(q) : 0, atk = st === "charge" || st === "strike", F1 = S.fake ? 0 : Math.max(0, L); const hop = Math.abs(Math.sin(t * 4)) * .07; let by = .58 + hop, bz = 0, lean = 0, tilt = 0, sq = 1, name = "idle", lid = 1, sp = 0;
+    tip.set(Math.sin(t * 2) * .05, .18, .78); if (atk) name = st === "strike" && q > .6 && !S.fake ? "strike" : "c" + (mv > 2 ? 1 : mv);
+    if (atk && mv === 0) { tilt = Math.sin(t * 5) * .1 * p; lean = .2 * p + F1 * .5; bz = F1 * .5; tip.set(0, .3 + p * .15, .8 + F1 * 1.2); by = .5; }
+    if (atk && mv === 1) { if (S.fake || st === "charge") { const j = st === "strike" ? Math.sin(q * Math.PI) : 0; by = .48 + j * .45; sq = 1.15 - j * .3; } else { const j = Math.sin(Math.min(1, q * 1.05) * Math.PI); by = .5 + j * .85; bz = ease.in(q) * 1.25; sq = 1 - j * .18 + (q > .9 ? .25 : 0); lean = F1 * .5; } }
+    if (atk && mv === 2) { sp = (st === "strike" ? 20 : 8) * p; sq = 1 + .12 * p; by = .62; }
+    if (atk && mv === 3) { name = S.fake || q < .7 ? "c1" : "big"; sp = S.fake || st === "charge" ? 26 : 26 * (1 - q); by = .68; sq = 1.15; bz = F1 * .9; lean = F1 * .5; }
+    if (st === "open") { name = "open"; tilt = Math.sin(t * 7) * .25; by = .42; } if (S.pain > 0) { if (st !== "open") name = "hurt"; lean -= .5 * S.pain; bz -= .35 * S.pain; by += .15 * S.pain; } if (S.win) name = "win"; if (S.ko) { by = .5 - .7 * S.ko; tilt = S.ko; name = "open"; }
+    face(name, lid); spin.rotation.y += sp * S.dt; k(body.position, [0, by, bz], 24); k(body.rotation, [lean, 0, tilt], 16); k(body.scale, [sq, 2 - sq, sq], 18); leg.visible = true;
+    cu.lerp(tip, 1 - Math.exp(-S.dt * (atk ? 45 : 14))); const b = V(0, body.position.y + .02, body.position.z + .52); tongue.set([b, V(0, b.y - .05, b.z + .2), V(cu.x * .6, cu.y + .05, b.z + .3), V(cu.x, cu.y, Math.max(cu.z, b.z + .22))], .1, .03); tongue.mesh.visible = !(atk && mv > 0);
+    drops.forEach((d, i) => { d.visible = mv === 2 && atk; if (!d.visible) return; const a = t * 7 + i * 1.57, z = st === "strike" ? ease.in(cl((q - .55) / .45)) : 0; d.position.set(Math.cos(a) * .85 * (1 - z * .7), .75 + Math.sin(a) * .35 * (1 - z), .25 + z * .95); d.scale.setScalar(p * .8); });
+  }};
+}
+
+// ------------------------------------------------------------------ ぬらりひょん（ボス）
+function makeNura() {
+  const root = group(), body = group(root), head = group(body, [0, .74, 0]), haori = toon(0x3a2b24), skin = toon(0xf0cda8);
+  part(G.lathe([[0, -.6], [.5, -.6], [.44, -.1], [.33, .26], [.22, .46], [0, .48]]), haori, {parent: body}); for (const s of [-1, 1]) part(G.box(.1, .52, .05, .01), 0xd9b24a, {parent: body, at: [s * .09, .28, .28], rot: [-.24, 0, s * .4], line: 0});
+  const sash = new THREE.Mesh(new THREE.PlaneGeometry(.74, .19), new THREE.MeshBasicMaterial({side: 2, map: canvasTex(740, 190, (g, w, h) => { g.fillStyle = "#d8262e"; g.fillRect(0, 0, w, h); g.strokeStyle = "#ffe14a"; g.lineWidth = 14; g.strokeRect(9, 9, w - 18, h - 18); g.fillStyle = "#fff"; g.textAlign = "center"; g.font = "118px " + F; g.fillText("今日から店長", w / 2, 138, 660); })})); sash.position.set(0, .06, .47); sash.rotation.set(-.12, 0, -.16); body.add(sash);
+  part(G.lathe([[0, -.3], [.24, -.27], [.36, -.08], [.38, .12], [.36, .36], [.42, .62], [.4, .85], [.24, 1.02], [0, 1.07]], 30), skin, {parent: head, at: [0, .2, 0]}); for (const s of [-1, 1]) { part(G.ball(.1, 12, 10), skin, {parent: head, at: [s * .4, .2, 0]}); part(G.ball(.1, 12, 10), 0xf4f4f4, {parent: head, at: [s * .36, .02, .02]}); }
+  const face = facePatch(.4, (g, k) => { const Y = 420, red = k === "strike" || k === "big"; const wr = () => { for (const y of [90, 160]) ln(g, 12, [[330, y], [500, y - 32, 670, y]], "#b98a63"); };
+    if (k === "open") { swirl(g, 300, Y, 105); swirl(g, 700, Y, 105); mouth(g, 500, 760, 100, 75); return; } if (k === "hurt") { for (const s of [-1, 1]) ln(g, 26, [[500 + s * 290, Y - 70], [500 + s * 130, Y], [500 + s * 290, Y + 70]]); mouth(g, 500, 760, 120, 85); return; } wr();
+    for (const s of [-1, 1]) { const x = 500 + s * 200; if (red) { eye(g, x, Y, 105, 92, {iris: "#e0262e", pup: .34}); ln(g, 62, [[x + s * 130, Y - 190], [x - s * 90, Y - 110]], "#f4f4f4"); ln(g, 10, [[x + s * 130, Y - 158], [x - s * 90, Y - 78]]); } else if (k === "c2" || k === "c0") { eye(g, x, Y, 95, 46, {iris: "#6b4a1c", pup: .55}); ln(g, 56, [[x - 110, Y - 130], [x, Y - 185, x + 110, Y - 130]], "#f4f4f4"); } else { ln(g, 24, [[x - 100, Y], [x, Y + (k === "win" ? -90 : 60), x + 100, Y]]); ln(g, 56, [[x - 110, Y - 130], [x, Y - 185, x + 110, Y - 130]], "#f4f4f4"); } }
+    if (red) { mouth(g, 500, 770, 170, 90); g.fillStyle = "#fff"; g.fillRect(420, 690, 46, 40); g.fillRect(540, 690, 46, 40); } else ln(g, 24, [[390, 745], [500, k === "c1" ? 700 : 830, 610, 745]]); ln(g, 40, [[500, 900], [500, 990]], "#f4f4f4"); }, {w: 1.9, h: 1.9}); face.position.y = .28; face.scale.set(1, 1.05, 1.02); head.add(face);
+  const armL = group(body, [-.32, .28, .08]), armR = group(body, [.32, .28, .08]), arm = p => { part(G.tube(.15, .1, .42, 14), haori, {parent: p, at: [0, 0, .2], rot: [-Math.PI / 2, 0, 0]}); part(G.ball(.085, 14, 12), skin, {parent: p, at: [0, 0, .45]}); }; arm(armL); arm(armR);
+  const cane = group(armR, [0, 0, .5]); part(G.tube(.032, .025, 1.25, 10), 0x6b3a1c, {parent: cane, at: [0, -.05, 0]}); part(new THREE.TorusGeometry(.1, .032, 8, 16, Math.PI), 0x6b3a1c, {parent: cane, at: [-.1, .57, 0]});
+  const badge = board2("店長", "#d8262e"); root.add(badge); function board2(tx, c) { const g = group(); part(G.box(.5, .36, .03, .02), 0xffe14a, {parent: g}); const m = new THREE.Mesh(new THREE.PlaneGeometry(.45, .31), new THREE.MeshBasicMaterial({map: canvasTex(450, 310, (x, w, h) => { x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.fillStyle = c; x.textAlign = "center"; x.font = "190px " + F; x.fillText(tx, w / 2, 222, 420); })})); m.position.z = .018; g.add(m); return g; }
+  const puffs = [0, 1, 2, 3, 4].map(() => part(G.ball(.2, 14, 10), toon(0xb9b3c9), {parent: root})), aura = new THREE.Sprite(new THREE.SpriteMaterial({transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 8, 64, 64, 64); r.addColorStop(0, "rgba(190,60,255,.8)"); r.addColorStop(1, "rgba(90,0,160,0)"); g.fillStyle = r; g.fillRect(0, 0, 128, 128); })})); aura.scale.set(3.4, 3.4, 1); aura.position.set(0, .8, -.5); root.add(aura);
+  return {root, body, head, focus: V(0, .5, .5), pose(S) {
+    const {st, mv, p, q, t, k} = S, L = st === "strike" ? lunge(q) : 0, atk = st === "charge" || st === "strike", F1 = Math.max(0, L); let by = Math.sin(t * 1.8) * .025, bz = 0, lean = 0, tilt = Math.sin(t * 1.1) * .03, name = "idle", hs = 1, aL = [0, .25, 0], aR = [-.1, -.3, 0], cn = [1.35, 0, 0];
+    if (atk) name = st === "strike" && q > .55 ? "strike" : mv === 3 ? "c2" : "c" + mv;
+    if (atk && mv === 0) { aL = [-.9 * p, .5, 0]; lean = .1 * p + F1 * .4; tilt = .1 * p; } if (atk && mv === 1) { aR = [-1.2 * p + F1 * 1.4, -.35 + F1 * .2, 0]; lean = -.2 * p + F1 * .55; bz = F1 * .35; cn = [1.35 + .3 * p, 0, 0]; } if (atk && mv === 2) { hs = 1 + .1 * p + F1 * .1; lean = -.12 * p + F1 * .3; aL = [-.6, 0, 0]; }
+    if (atk && mv === 3) { aL = [-1.5, .2, 0]; aR = [-1.5, -.2, 0]; hs = 1.08; by += .06; } if (st === "open") { name = "open"; tilt = Math.sin(t * 7) * .17; lean = -.15; aL[0] = aR[0] = .5; } if (S.pain > 0) { if (st !== "open") name = "hurt"; lean -= .45 * S.pain; bz -= .3 * S.pain; } if (S.win) name = "win"; if (S.ko) { name = "open"; lean = -.9 * S.ko; by = -.7 * S.ko; }
+    face.userData.face(name); k(body.position, [0, by, bz], 18); k(body.rotation, [lean, 0, tilt], 16); k(head.scale, [hs, hs, hs], 18); k(armL.rotation, aL, 20); k(armR.rotation, aR, 26); k(cane.rotation, cn, 24);
+    badge.visible = mv === 0 && atk; if (badge.visible) { badge.position.set(-.28 + F1 * .28, .62 + .15 * p - F1 * .1, .7 + F1 * 1.3); badge.rotation.set(-.1, Math.sin(t * 5) * .15, .08); badge.scale.setScalar(p * (1.1 + F1 * .6)); }
+    puffs.forEach((o, i) => { o.visible = mv === 2 && atk; if (!o.visible) return; const a = t * 2.4 + i * 1.257, z = st === "strike" ? ease.in(cl((q - .5) / .5)) : 0; o.position.set(Math.cos(a) * .7 * (1 - z * .6), .8 + Math.sin(a) * .5 * (1 - z * .5), .3 + z * 1.5); o.scale.setScalar(p * (.8 + .2 * Math.sin(t * 6 + i) + z)); });
+    aura.material.opacity = .45 + .15 * Math.sin(t * 5) + (S.gate ? .4 : 0); aura.scale.setScalar(3.4 + (S.gate ? .5 * Math.sin(t * 12) : 0)); aura.position.y = .8;
+  }};
+}
+export const makeYokai = id => ({tofu: makeTofu, chochin: makeChochin, hitotsume: makeHitotsume, kasa: makeKasa, nura: makeNura})[id]();
 
 // 画面に出すことば
 export const INFO = {
@@ -197,4 +253,6 @@ export const INFO = {
     win: "41回ぜんぶ、読み取り完了。\n41ポイントを進呈しました。\n→ うれしくて、明るさ2倍。", lose: "レジが、べとべとになった。\n41点、ご購入になっている。"},
   hitotsume: {name: "一つ目小僧", ttl: "にらめっこで、値切る子", color: "#7b4bb0", lines: {konoha: "これで、はらうね", zutsuki: "どーん！", nirami: "じーっ……"}, big: "本気のにらめっこ", bigLine: "まばたきしたら、負け。", style: "フェイント多め。クセを読む",
     win: "其の一、にらめっこはレジの外で。\n目薬をおすすめしました。\n→ 両目用しかなくて、半分あまった。", lose: "まばたきしてしまった。\n木の葉が、レジに12枚。"},
+  kasa: {name: "から傘", ttl: "雨でもないのに、雨やどり", color: "#8b3fb0", lines: {amayadori: "雨やどり、させて！", pyon: "ぴょん！…ぴょん！", shizuku: "しずく、ブルブル！"}, big: "大回転", bigLine: "目が、まわるよ〜！", style: "一度はねてから来る", win: "", lose: ""},
+  nura: {name: "ぬらりひょん", ttl: "今日から、わしが店長じゃ", color: "#4a3a5e", lines: {tencho: "わしが店長じゃ", tsue: "杖、失礼。", kemuri: "一服、するぞい"}, big: "ご注文の復唱", bigLine: "順番どおりに、返してみよ", style: "順番を覚えて返す", win: "", lose: ""},
 };

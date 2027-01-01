@@ -13,3 +13,9 @@ export function play(rec, onTick) {
   return s;
 }
 export const verify = (rec, expected) => hash(play(rec)) === expected;
+
+// 連戦のリプレイ: 条件（seed・解放状況・難しさ）+ 両席の入力
+import {createRun, stepRun, hashRun} from "./run.js";
+export const createRunRecorder = opt => ({v: RULES.version, opt: {...opt}, runs: []});
+export function playRun(rec, onTick) { if (rec.v !== RULES.version) throw new Error("リプレイの版が違います"); const r = createRun(rec.opt); for (const [a, b, n] of rec.runs) for (let i = 0; i < n; i++) { stepRun(r, [a, b]); if (onTick) onTick(r); } return r; }
+export const verifyRun = (rec, h) => hashRun(playRun(rec)) === h;
