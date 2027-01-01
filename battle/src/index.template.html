@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1424">
+<title>深夜2時の接客バトル（仮）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a9a55'/%3E%3Cpath d='M18 10h28v44l-7-6-7 6-7-6-7 6z' fill='%23fff'/%3E%3Cpath d='M24 20h16v4H24zm0 9h10v4H24z' fill='%23d8262e'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas>
+
+<div id="hud" hidden>
+  <div class="side L"><div class="nm"><img id="faceL" alt=""><span>店の平穏</span><b id="hpLn"></b></div><div class="bar"><u id="hpLd"></u><i id="hpL"></i></div><div id="combo"></div></div>
+  <div id="clock"><small>AM</small><b id="clk">2:00</b></div>
+  <div class="side R"><div class="nm"><b id="hpRn"></b><span id="nameR"></span></div><div class="bar"><u id="hpRd"></u><i id="hpR"></i></div><div class="sub"><i id="gR"></i><span id="gRt">大技</span></div></div>
+</div>
+<button id="bPause" class="ic" aria-label="一時停止" hidden>Ⅱ</button>
+
+<div id="pad" hidden>
+  <div class="techs">
+    <button data-b="1" class="t a0" aria-label="レシート"><canvas width="120" height="120"></canvas><b>レシート</b><small>ねだる に</small><kbd>J</kbd></button>
+    <button data-b="2" class="t a1" aria-label="スキャン"><canvas width="120" height="120"></canvas><b>スキャン</b><small>とびだす に</small><kbd>K</kbd></button>
+    <button data-b="4" class="t a2" aria-label="ルール"><canvas width="120" height="120"></canvas><b>ルール</b><small>めいわく に</small><kbd>L</kbd></button>
+  </div>
+  <div class="subs">
+    <button data-b="8" class="gd"><b>ガード</b><kbd>Space</kbd></button>
+    <button data-b="16" class="sp" id="bSp"><i id="spG"></i><b id="spT">必殺</b><kbd>Enter</kbd></button>
+  </div>
+</div>
+<div id="coach" hidden aria-live="polite"><p id="coachT"></p><button id="bSkip">とばす</button></div>
+
+<section id="title" class="sheet">
+  <div class="tt"><p class="ser">深夜2時のコンビニ</p><h1><span>深夜2時の</span><em>接客バトル</em><small>（仮）</small></h1><p class="tag">妖怪のわがままを、<br>接客で<b>はね返せ。</b></p></div>
+  <div class="tb"><button id="bStart" class="go" disabled>開店準備中…</button><div class="row"><button id="bTut" class="ln">あそびかた</button><button id="bMute" class="ln">音：あり</button></div><p class="nt">無料・登録なし・1試合60秒まで</p></div>
+</section>
+
+<section id="select" class="sheet" hidden>
+  <h2>今夜のお客様</h2><div id="cards"></div>
+  <label class="ex"><input type="checkbox" id="exp"><span><b>熟練モード</b>　色と形のヒントなし。しぐさと、ことばだけで読む</span></label>
+  <button id="bBack" class="ln">タイトルへ</button>
+</section>
+
+<section id="result" class="sheet" hidden><div class="card two"><div>
+  <p id="rHead"></p><div class="rk"><b id="rRank"></b><div><h2 id="rTitle"></h2><p id="rScore"></p></div></div>
+  <p id="rStory"></p></div><div><dl id="rStats"></dl><p id="rTip"></p>
+  <button id="bAgain" class="go">もう一度</button><button id="bNext" class="go alt"></button>
+  <div class="row"><button id="bCard" class="ln">結果カード</button><button id="bList" class="ln">お客様をえらぶ</button></div>
+</div></div></section>
+
+<section id="cardv" class="sheet" hidden><div class="card two"><img id="cardImg" alt="結果カード"><div><div class="row2"><button id="bShare" class="go">共有する</button><button id="bSave" class="go alt">画像を保存</button></div><button id="bCopy" class="ln">文章をコピー</button><button id="bCardX" class="ln">とじる</button></div></div></section>
+<section id="pause" class="sheet" hidden><div class="card"><h2>少々お待ちください</h2><div class="how"><p><i class="k0">■</i>ねだる → レシート</p><p><i class="k1">●</i>とびだす → スキャン</p><p><i class="k2">▲</i>めいわく → ルール</p></div><button id="bResume" class="go">つづける</button><div class="row"><button id="bMute2" class="ln">音：あり</button><button id="bQuit" class="ln">やめる</button></div></div></section>
+<div id="err" hidden></div>
+<script>/*JS*/</script>
+</body>
+</html>

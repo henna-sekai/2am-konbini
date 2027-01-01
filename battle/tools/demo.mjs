@@ -1,0 +1,10 @@
+// 実画面のデモ動画を、1コマずつ正確に書き出す:  node tools/demo.mjs 出力.mp4
+// 操作は自動（ボット）。短く見せるため、開始時のゲージと妖気だけ変えている。
+import {createRequire} from "node:module"; import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import {execFileSync} from "node:child_process";
+const {chromium} = createRequire(import.meta.url)("playwright"), url = new URL("../index.html", import.meta.url).href + "#debug", dst = process.argv[2] || "demo.mp4", dir = fs.mkdtempSync(path.join(os.tmpdir(), "demo-")), FPS = 30;
+const CLIPS = [{y: "tofu", sec: 8.2, skip: 1.0, me: 0, foe: 100}, {y: "chochin", sec: 6.6, skip: 1.0, me: 0, foe: 100}, {y: "hitotsume", sec: 6.2, skip: 1.0, me: 100, foe: 100, hp: 44}];
+const br = await chromium.launch({args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]});
+await Promise.all(CLIPS.map(async (c, n) => { const p = await (await br.newContext({viewport: {width: 360, height: 640}, deviceScaleFactor: 2, hasTouch: true, isMobile: true})).newPage(); await p.goto(url); await p.waitForFunction(() => window.__battle && !document.getElementById("bStart").disabled);
+  await p.evaluate(c => { const B = __battle; B.setManual(true); B.begin(c.y, {sd: 8}); B.setBot({seed: 5, read: 100, jitter: 2, slip: 0, guard: 0, combo: 100}); B.S.f[0].gauge = c.me; B.S.f[1].gauge = c.foe; if (c.hp) B.S.f[1].hp = c.hp; B.stage.noDraw = true; for (let i = 0; i < c.skip * 30; i++) B.advance(1 / 30); B.stage.noDraw = false; }, c);
+  for (let i = 0; i < c.sec * FPS; i++) { await p.evaluate(() => __battle.advance(1 / 30)); await p.screenshot({path: `${dir}/${n}_${String(i).padStart(4, "0")}.jpg`, type: "jpeg", quality: 92}); } }));
+await br.close(); const a = []; CLIPS.forEach((c, n) => a.push("-framerate", String(FPS), "-i", `${dir}/${n}_%04d.jpg`)); execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...a, "-filter_complex", "[0][1][2]concat=n=3:v=1[v]", "-map", "[v]", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "19", "-movflags", "+faststart", dst]); fs.rmSync(dir, {recursive: true});
