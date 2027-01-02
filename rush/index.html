@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>深夜2時の爆速レジ｜30秒スキャンバトル</title>
+<meta name="description" content="迫る商品を、レジの線でピッ。30秒でどこまでスキャンできる？ アニメ『深夜2時のコンビニ』の無料ブラウザゲーム。">
+<meta name="theme-color" content="#0c1424">
+<link rel="icon" href="assets/shin_face.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div id="warm" aria-hidden="true"></div>
+
+  <div id="hud" hidden>
+    <div class="vfd"><div class="tm"><small>のこり</small><b id="time">30.0</b></div><div class="sc"><small>とくてん</small><b id="score">0</b></div><button id="bPause" aria-label="一時停止"><i></i><i></i></button></div>
+    <div class="gauge" id="gauge"><span id="gName">無敵レジ</span><div><i id="gBar"></i></div></div>
+    <div id="combo" aria-hidden="true"><b id="cNum"></b><span>コンボ</span><em id="cMul"></em></div>
+  </div>
+  <div id="pops" aria-hidden="true"></div>
+  <div id="judge" aria-hidden="true"><b></b><small></small></div>
+  <div id="banner" aria-hidden="true"><b></b><small></small></div>
+  <p id="tip" aria-hidden="true"></p>
+  <p id="live" class="sr" role="status" aria-live="polite"></p>
+
+  <section id="title" class="sheet">
+    <div class="logo"><p>深夜2時の</p><h1>爆速レジ</h1><div class="bar" aria-hidden="true"></div></div>
+    <p class="lead">白い線が赤い線に重なったら、タップ。<br>30秒で何点とれる？</p>
+    <ul class="kinds"><li><img id="k0" alt="" width="64" height="64"><span><b>ふつう</b>1回タップ</span></li><li><img id="k1" alt="" width="64" height="64"><span><b>巨大</b>前後で2回</span></li><li><img id="k2" alt="" width="64" height="64"><span><b>増える</b>続けて3回</span></li><li class="no"><img id="k3" alt="" width="64" height="64"><span><b>お化け</b>さわらない</span></li></ul>
+    <p class="mt">正確に続けると<b>「無敵レジ」</b>が発動。5秒間は全自動で、<b>金の商品</b>だけ狙って大量得点。</p>
+    <button id="bStart" class="go" disabled>準備中…</button>
+    <p class="rec" id="rec"></p>
+    <div class="links"><button id="bSet" class="ln">音・振動の設定</button><a class="ln" href="../">ゲーム一覧へ</a></div>
+  </section>
+
+  <section id="pause" class="sheet dim" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="pT">
+    <h2 id="pT">一時停止</h2>
+    <label><span>音</span><input type="checkbox" id="sSnd"></label>
+    <label><span>振動<small id="vibN"></small></span><input type="checkbox" id="sVib"></label>
+    <label><span>ゆれ・演出をひかえめに</span><input type="checkbox" id="sLow"></label>
+    <button id="bResume" class="go">つづける</button><div class="links" id="pLinks"><button id="bRetry" class="ln">最初から</button><button id="bHome" class="ln">タイトルへ</button></div>
+  </div></section>
+
+  <section id="result" class="sheet dim" hidden><div class="receipt" role="dialog" aria-modal="true" aria-labelledby="rT">
+    <h2 id="rT">深夜2時の爆速レジ</h2><p class="d" id="rDate"></p>
+    <div class="big"><span id="rRank" class="rank"></span><div><small>合計</small><b id="rScore"></b><em id="rNew" hidden>自己ベスト更新</em></div></div>
+    <dl id="rRows"></dl>
+    <div class="hist" id="rHist"></div>
+    <div class="say"><img id="rFace" alt="" width="48" height="48"><p id="rSay"></p></div>
+    <div class="bar" aria-hidden="true"></div>
+    </div><div class="acts"><button id="bAgain" class="go">もう一回</button><div class="links"><button id="bHome2" class="ln">タイトルへ</button><a class="ln" href="../">ゲーム一覧へ</a></div></div></section>
+
+  <div id="err" hidden role="alert"><p></p><a class="ln" href="../">ゲーム一覧へ</a></div>
+</div>
+<script>window.addEventListener("error",function(e){if(window.__rushReady)return;var d=document.getElementById("err");d.hidden=false;d.firstElementChild.textContent="ゲームを読みこめませんでした。通信を確かめて、もう一度開いてください。"})</script>
+<script src="vendor/three.min.js"></script>
+<script src="assets/sprites.js"></script>
+<script src="core.js"></script>
+<script src="audio.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
